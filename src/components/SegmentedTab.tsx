@@ -47,7 +47,7 @@ const COLOR = {
 
 /* ─── spring presets — matching Task animation project ─── */
 const SPRING_EXPAND = { type: "spring" as const, visualDuration: 0.5,  bounce: 0.28 };
-const SPRING_LAYOUT = { type: "spring" as const, stiffness: 240, damping: 22 };
+const SPRING_LAYOUT = { type: "spring" as const, visualDuration: 0.4,  bounce: 0    };
 
 /* ─── INDICATOR — sliding white pill ─── */
 const INDICATOR = {
@@ -318,8 +318,8 @@ function ActionRow({ label, description, Icon, bg, ring, delay }: typeof ACTION_
     <motion.button
       className="flex items-center gap-2 rounded-[20px] shrink-0 w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/20"
       style={{ padding: 16, background: "rgba(247,247,247,0.6)", WebkitTapHighlightColor: "transparent" }}
-      initial={reduced ? false : { opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
+      initial={reduced ? false : { y: 10 }}
+      animate={{ y: 0 }}
       transition={{ type: "spring" as const, stiffness: 480, damping: 32, delay }}
       whileHover={reduced ? {} : { backgroundColor: "rgba(240,240,240,0.9)" }}
       whileTap={reduced ? {} : { scale: 0.99 }}>
@@ -339,30 +339,24 @@ function ActionRow({ label, description, Icon, bg, ring, delay }: typeof ACTION_
 }
 
 /* ─── PlusBtn ─── */
-function PlusBtn({ onClick }: { onClick: () => void }) {
-  const reduced = useReducedMotion();
+function PlusBtn() {
   return (
-    <motion.button aria-label="Open actions" onClick={onClick}
-      whileTap={reduced ? {} : { scale: PRESS.scale }} transition={PRESS.spring}
-      className="flex items-center justify-center p-1 rounded-md shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/20"
-      style={{ WebkitTapHighlightColor: "transparent" }}>
+    <div aria-hidden className="flex items-center justify-center p-1 rounded-md shrink-0">
       <PlusIcon />
-    </motion.button>
+    </div>
   );
 }
 
 /* ─── TabsView — the normal tab bar (one state of the morphing container) ─── */
 function TabsView({ active, selectedStatus, popoverOpen, showSelectedPill, statusClearCount,
-  onTabClick, onStatusTabClick, onStatusSelect, onClearStatus, onOpenActions }: {
+  onTabClick, onStatusTabClick, onStatusSelect, onClearStatus }: {
   active: TabId; selectedStatus: StatusIcon | null; popoverOpen: boolean;
   showSelectedPill: boolean; statusClearCount: number;
   onTabClick: (id: TabId) => void; onStatusTabClick: () => void;
   onStatusSelect: (icon: StatusIcon) => void; onClearStatus: () => void;
-  onOpenActions: () => void;
 }) {
   return (
     <motion.div
-      layout
       initial={false}
       exit={{ opacity: 0, transition: { duration: 0.08, ease: "easeIn" } }}
       role="tablist" aria-label="Content filter"
@@ -392,7 +386,7 @@ function TabsView({ active, selectedStatus, popoverOpen, showSelectedPill, statu
       <Divider visible={showDivider("draft", "archived", active)} />
       <TabBtn tabId="archived" active={active} onClick={() => onTabClick("archived")} padding="px-2 py-1">Archived</TabBtn>
       <Divider visible={showDivider("archived", null, active)} />
-      <PlusBtn onClick={onOpenActions} />
+      <PlusBtn />
     </motion.div>
   );
 }
@@ -402,7 +396,6 @@ function ActionsView({ onClose }: { onClose: () => void }) {
   const reduced = useReducedMotion();
   return (
     <motion.div
-      layout
       initial={false}
       exit={{ opacity: 0, transition: { duration: 0.08, ease: "easeIn" } }}
       className="flex flex-col gap-2"
@@ -410,9 +403,9 @@ function ActionsView({ onClose }: { onClose: () => void }) {
 
       {/* header */}
       <motion.div
-        initial={reduced ? false : { opacity: 0, y: 6 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ type: "spring" as const, stiffness: 480, damping: 32, delay: 0.08 }}
+        initial={reduced ? false : { y: 8 }}
+        animate={{ y: 0 }}
+        transition={{ type: "spring" as const, stiffness: 480, damping: 32 }}
         className="flex items-center justify-between"
         style={{ padding: "0 8px 0 12px" }}>
         <p className="text-[14px] font-medium leading-5 select-none"
@@ -480,16 +473,12 @@ export function SegmentedTab() {
     */
     <motion.div
       layout
-      animate={{
+      transition={{ layout: reduced ? { duration: 0 } : (actionsOpen ? SPRING_EXPAND : SPRING_LAYOUT) }}
+      className={actionsOpen ? "overflow-hidden" : undefined}
+      style={{
         borderRadius: actionsOpen ? 28 : 20,
         background:   actionsOpen ? "#f7f7f7" : COLOR.track,
-      }}
-      transition={{
-        layout:       reduced ? { duration: 0 } : (actionsOpen ? SPRING_EXPAND : SPRING_LAYOUT),
-        borderRadius: reduced ? { duration: 0 } : { duration: 0.28, ease: "easeInOut" },
-        background:   reduced ? { duration: 0 } : { duration: 0.28, ease: "easeInOut" },
-      }}
-      className="overflow-hidden">
+      }}>
       <AnimatePresence mode="popLayout" initial={false}>
         {actionsOpen ? (
           <ActionsView key="actions" onClose={handleCloseActions} />
@@ -505,7 +494,6 @@ export function SegmentedTab() {
             onStatusTabClick={handleStatusTabClick}
             onStatusSelect={handleStatusSelect}
             onClearStatus={handleClearStatus}
-            onOpenActions={handleOpenActions}
           />
         )}
       </AnimatePresence>
