@@ -1,0 +1,6 @@
+<svg preserveAspectRatio="none" width="100%" height="100%" overflow="visible" style="display: block;" viewBox="0 0 13.4142 6" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Tail">
+<path id="Tail_2" d="M9.12109 4.58594C7.94957 5.75726 6.05043 5.75726 4.87891 4.58594L1.79297 1.5L12.207 1.5L9.12109 4.58594Z" fill="var(--fill-0, white)" stroke="var(--stroke-0, #EBEBEB)"/>
+<rect id="Safe" width="12" height="2" rx="1" transform="matrix(1 0 0 -1 0 2)" fill="var(--fill-0, white)"/>
+</g>
+</svg>
