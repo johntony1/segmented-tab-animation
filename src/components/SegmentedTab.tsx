@@ -117,7 +117,7 @@ function InvoiceIcon() { return <svg width="24" height="24" viewBox="0 0 24 24" 
 const ACTION_ITEMS: Array<{
   label: string;
   description: string;
-  Icon: () => JSX.Element;
+  Icon: () => React.ReactElement;
   bg: string;
   ring: string;
 }> = [
@@ -295,7 +295,7 @@ function SelectedStatusBtn({ status, onOpen, onClear }: { status: StatusIcon; on
 }
 
 /* ─── ActionCircle — glassmorphism icon button ─── */
-function ActionCircle({ Icon, label, bg, ring }: { Icon: () => JSX.Element; label: string; bg: string; ring: string }) {
+function ActionCircle({ Icon, bg, ring }: { Icon: () => React.ReactElement; label?: string; bg: string; ring: string }) {
   return (
     <div className="relative flex items-center justify-center overflow-hidden shrink-0"
       style={{ padding: 8, borderRadius: 999, background: bg, border: "1px solid rgba(255,255,255,0.15)",
@@ -445,7 +445,6 @@ export function SegmentedTab() {
   const [actionsOpen,      setActionsOpen]      = useState(false);
   const [statusClearCount, setStatusClearCount] = useState(0);
 
-  function handleOpenActions() { setActionsOpen(true); setPopoverOpen(false); }
   function handleCloseActions() { setActionsOpen(false); }
 
   function handleStatusTabClick() {
